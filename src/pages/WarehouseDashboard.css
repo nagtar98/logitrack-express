@@ -1,0 +1,360 @@
+/* LogiTrack Express - Estilos Industriales de Almacén (Accesibilidad WCAG 2.1 AA) */
+
+.logitrack-page {
+  --ion-background-color: #0b111e;
+  --ion-text-color: #f1f5f9;
+}
+
+/* Header corporativo */
+.main-toolbar {
+  --background: #0f172a;
+  --border-color: #1e293b;
+  border-bottom: 2px solid #dc2626;
+  padding: 4px 8px;
+}
+
+.brand-header-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  font-size: 28px;
+  color: #ef4444;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.brand-tag {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.btn-new-package {
+  --background: #dc2626;
+  --background-hover: #b91c1c;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* Buscador */
+.search-toolbar {
+  --background: #0f172a;
+  padding: 0 4px;
+}
+
+.custom-searchbar {
+  --background: #1e293b;
+  --color: #ffffff;
+  --placeholder-color: #94a3b8;
+  --icon-color: #ef4444;
+  --clear-button-color: #94a3b8;
+  --border-radius: 8px;
+  padding: 4px 8px;
+}
+
+/* Filtro de prioridad */
+.filter-toolbar {
+  --background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+}
+
+ion-segment {
+  --background: #1e293b;
+}
+
+ion-segment-button {
+  --indicator-color: #dc2626;
+  --color: #94a3b8;
+  --color-checked: #ffffff;
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+/* Banner de KPIs */
+.kpi-banner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: transform 0.2s ease;
+}
+
+.kpi-num {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+  font-family: monospace;
+}
+
+.kpi-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  margin-top: 4px;
+  letter-spacing: 0.04em;
+}
+
+/* Cuadrícula de paquetes (PackageCard) */
+.packages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.package-card {
+  margin: 0;
+  background: #131c2e;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Borde indicador según estado */
+.package-card.status-in_transit {
+  border-left: 5px solid #f59e0b;
+}
+
+.package-card.status-inspected {
+  border-left: 5px solid #10b981;
+}
+
+.package-card.status-rejected {
+  border-left: 5px solid #ef4444;
+}
+
+/* Cabecera de tarjeta */
+.package-card-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.package-code-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tracking-code {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.font-monospace {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+.package-badges-row {
+  display: flex;
+  gap: 6px;
+}
+
+.priority-badge,
+.status-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+.destination-hub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  margin-top: 2px;
+}
+
+/* Metadatos */
+.package-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #0b111e;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 10px 0 14px 0;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.meta-label {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+/* Botones de acción */
+.package-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Modo Lista con IonItemSliding */
+.sliding-packages-list {
+  background: transparent;
+  padding: 0;
+}
+
+.sliding-item {
+  margin-bottom: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+}
+
+.package-list-item {
+  --background: #131c2e;
+  --color: #ffffff;
+  padding: 6px 0;
+}
+
+.list-item-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 4px;
+}
+
+.list-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.list-item-sub {
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.sep {
+  margin: 0 4px;
+  color: #64748b;
+}
+
+/* Estado vacío y carga */
+.empty-state-container,
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  color: #64748b;
+}
+
+/* Modal form */
+.modal-content {
+  --background: #0f172a;
+  --color: #ffffff;
+}
+
+.package-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  text-transform: uppercase;
+}
+
+.custom-input,
+.custom-select {
+  --background: #1e293b;
+  --color: #ffffff;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+}
+
+.modal-actions {
+  margin-top: 12px;
+}
+
+/* Enfoque visible accesible (WCAG 2.1 AA) */
+button:focus-visible,
+ion-button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #ef4444 !important;
+  outline-offset: 2px !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

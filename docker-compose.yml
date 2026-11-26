@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # Servicio 1: Aplicación Web LogiTrack Express (React + Ionic)
+  logitrack-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: logitrack_express_app
+    ports:
+      - "8080:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    depends_on:
+      - aws-emulator
+
+  # Servicio 2: Emulador de AWS LocalStack (Simulador cloud local para S3 y DynamoDB)
+  aws-emulator:
+    image: localstack/localstack:latest
+    container_name: logitrack_aws_emulator
+    ports:
+      - "4566:4566"            # LocalStack Gateway
+      - "4510-4559:4510-4559"  # Rango de servicios
+    environment:
+      - SERVICES=s3,dynamodb
+      - AWS_DEFAULT_REGION=eu-west-1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "./localstack:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
