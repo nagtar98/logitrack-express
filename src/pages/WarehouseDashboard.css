@@ -245,6 +245,26 @@ ion-segment-button {
   padding: 0;
 }
 
+.list-swipe-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1440px;
+  margin: 0 auto 12px;
+  padding: 11px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  background: var(--surface);
+  color: #cbd5e1;
+  font-size: 0.84rem;
+}
+
+.list-swipe-hint ion-icon {
+  flex: 0 0 auto;
+  color: #f4b740;
+  font-size: 1.15rem;
+}
+
 .sliding-item {
   margin-bottom: 8px;
   border-radius: 8px;
@@ -1132,6 +1152,16 @@ select:focus-visible {
 
 .logitrack-page.theme-light .list-item-sub {
   color: #526176;
+}
+
+.logitrack-page.theme-light .list-swipe-hint {
+  border-color: rgba(71, 85, 105, 0.16);
+  background: #ffffff;
+  color: #475569;
+}
+
+.logitrack-page.theme-light .list-swipe-hint ion-icon {
+  color: #a16207;
 }
 
 .logitrack-page.theme-light .empty-state-container,

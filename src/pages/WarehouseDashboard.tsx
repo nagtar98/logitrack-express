@@ -44,7 +44,9 @@ import {
   timeOutline,
   cloudDoneOutline,
   moonOutline,
-  sunnyOutline
+  sunnyOutline,
+  arrowBackOutline,
+  trashOutline
 } from 'ionicons/icons';
 import {
   WarehousePackage,
@@ -368,53 +370,82 @@ export const WarehouseDashboard: React.FC = () => {
 
         {/* Renderizado de la lista: Modo Lista con IonItemSliding (Requerimiento Tarea 2) */}
         {!isLoading && viewMode === 'list' && filteredPackages.length > 0 && (
-          <IonList className="sliding-packages-list" role="list" aria-label="Lista de paquetes en cinta">
-            {filteredPackages.map((pkg) => (
-              <IonItemSliding key={pkg.id} className={`sliding-item status-${pkg.status.toLowerCase()}`}>
-                <IonItem className="package-list-item" lines="full">
-                  <IonIcon slot="start" icon={cubeOutline} color="danger" aria-hidden="true" />
-                  <div className="list-item-content">
-                    <div className="list-item-header">
-                      <strong className="tracking-code font-monospace">{pkg.trackingCode}</strong>
-                      <IonBadge
-                        color={pkg.priority === 'CRITICAL' ? 'danger' : pkg.priority === 'STANDARD' ? 'primary' : 'medium'}
-                      >
-                        {pkg.priority}
-                      </IonBadge>
-                      <IonBadge
-                        color={pkg.status === 'INSPECTED' ? 'success' : pkg.status === 'REJECTED' ? 'danger' : 'warning'}
-                      >
-                        {pkg.status}
-                      </IonBadge>
+          <>
+            <div className="list-swipe-hint" role="note">
+              <IonIcon icon={arrowBackOutline} aria-hidden="true" />
+              <span>
+                Desliza cada paquete hacia la izquierda para mostrar las acciones: inspeccionar, rechazar o retirar.
+              </span>
+            </div>
+            <IonList className="sliding-packages-list" role="list" aria-label="Lista de paquetes en cinta">
+              {filteredPackages.map((pkg) => (
+                <IonItemSliding key={pkg.id} className={`sliding-item status-${pkg.status.toLowerCase()}`}>
+                  <IonItem className="package-list-item" lines="full">
+                    <IonIcon slot="start" icon={cubeOutline} color="danger" aria-hidden="true" />
+                    <div className="list-item-content">
+                      <div className="list-item-header">
+                        <strong className="tracking-code font-monospace">{pkg.trackingCode}</strong>
+                        <IonBadge
+                          color={
+                            pkg.priority === 'CRITICAL'
+                              ? 'danger'
+                              : pkg.priority === 'STANDARD'
+                                ? 'primary'
+                                : 'medium'
+                          }
+                        >
+                          {pkg.priority}
+                        </IonBadge>
+                        <IonBadge
+                          color={
+                            pkg.status === 'INSPECTED'
+                              ? 'success'
+                              : pkg.status === 'REJECTED'
+                                ? 'danger'
+                                : 'warning'
+                          }
+                        >
+                          {pkg.status}
+                        </IonBadge>
+                      </div>
+                      <div className="list-item-sub">
+                        <span>{pkg.destinationHub}</span>
+                        <span className="sep">·</span>
+                        <span>{pkg.weightKg.toFixed(2)} kg</span>
+                      </div>
                     </div>
-                    <div className="list-item-sub">
-                      <span>{pkg.destinationHub}</span>
-                      <span className="sep">·</span>
-                      <span>{pkg.weightKg.toFixed(2)} kg</span>
-                    </div>
-                  </div>
-                </IonItem>
+                  </IonItem>
 
-                {/* Acciones deslizantes de IonItemOptions */}
-                <IonItemOptions side="end">
-                  <IonItemOption
-                    color="success"
-                    onClick={() => handleStatusChange({ id: pkg.id, newStatus: 'INSPECTED' })}
-                    aria-label={`Deslizar para inspeccionar ${pkg.trackingCode}`}
-                  >
-                    <IonIcon slot="icon-only" icon={checkmarkCircleOutline} />
-                  </IonItemOption>
-                  <IonItemOption
-                    color="danger"
-                    onClick={() => handleStatusChange({ id: pkg.id, newStatus: 'REJECTED' })}
-                    aria-label={`Deslizar para rechazar ${pkg.trackingCode}`}
-                  >
-                    <IonIcon slot="icon-only" icon={closeCircleOutline} />
-                  </IonItemOption>
-                </IonItemOptions>
-              </IonItemSliding>
-            ))}
-          </IonList>
+                  <IonItemOptions side="end">
+                    <IonItemOption
+                      color="success"
+                      onClick={() => handleStatusChange({ id: pkg.id, newStatus: 'INSPECTED' })}
+                      aria-label={`Deslizar para inspeccionar ${pkg.trackingCode}`}
+                    >
+                      <IonIcon slot="top" icon={checkmarkCircleOutline} aria-hidden="true" />
+                      Inspeccionar
+                    </IonItemOption>
+                    <IonItemOption
+                      color="danger"
+                      onClick={() => handleStatusChange({ id: pkg.id, newStatus: 'REJECTED' })}
+                      aria-label={`Deslizar para rechazar ${pkg.trackingCode}`}
+                    >
+                      <IonIcon slot="top" icon={closeCircleOutline} aria-hidden="true" />
+                      Rechazar
+                    </IonItemOption>
+                    <IonItemOption
+                      color="medium"
+                      onClick={() => handleDeletePackage(pkg.id)}
+                      aria-label={`Retirar paquete ${pkg.trackingCode} de la cinta`}
+                    >
+                      <IonIcon slot="top" icon={trashOutline} aria-hidden="true" />
+                      Retirar
+                    </IonItemOption>
+                  </IonItemOptions>
+                </IonItemSliding>
+              ))}
+            </IonList>
+          </>
         )}
       </IonContent>
 
