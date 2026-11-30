@@ -42,7 +42,9 @@ import {
   cubeOutline,
   alertCircleOutline,
   timeOutline,
-  cloudDoneOutline
+  cloudDoneOutline,
+  moonOutline,
+  sunnyOutline
 } from 'ionicons/icons';
 import {
   WarehousePackage,
@@ -56,6 +58,9 @@ import { PackageCard } from '../components/PackageCard';
 import './WarehouseDashboard.css';
 
 export const WarehouseDashboard: React.FC = () => {
+  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
+    window.localStorage.getItem('logitrack-theme') === 'light' ? 'light' : 'dark'
+  );
   const [packages, setPackages] = useState<WarehousePackage[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
@@ -74,6 +79,11 @@ export const WarehouseDashboard: React.FC = () => {
 
   // Mensajes toast para avisos de accesibilidad
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem('logitrack-theme', theme);
+  }, [theme]);
 
   // Carga inicial de datos
   const loadPackages = useCallback(async () => {
@@ -164,10 +174,10 @@ export const WarehouseDashboard: React.FC = () => {
   };
 
   return (
-    <IonPage className="logitrack-page">
+    <IonPage className={`logitrack-page theme-${theme}`}>
       {/* Header corporativo con selector de filtro de prioridad (Tarea 2) */}
       <IonHeader className="ion-no-border">
-        <IonToolbar color="dark" className="main-toolbar">
+        <IonToolbar className="main-toolbar">
           <div className="brand-header-slot" slot="start">
             <IonIcon icon={cubeOutline} className="brand-icon" aria-hidden="true" />
             <div className="brand-text">
@@ -177,6 +187,14 @@ export const WarehouseDashboard: React.FC = () => {
           </div>
 
           <IonButtons slot="end">
+            <IonButton
+              fill="clear"
+              color="light"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}
+            >
+              <IonIcon slot="icon-only" icon={theme === 'dark' ? sunnyOutline : moonOutline} />
+            </IonButton>
             <IonButton
               fill="clear"
               color="light"
@@ -207,7 +225,7 @@ export const WarehouseDashboard: React.FC = () => {
         </IonToolbar>
 
         {/* Barra de búsqueda en tiempo real por trackingCode (Tarea 2) */}
-        <IonToolbar color="dark" className="search-toolbar">
+        <IonToolbar className="search-toolbar">
           <IonSearchbar
             value={filters.searchQuery}
             onIonInput={(e) =>
@@ -225,7 +243,7 @@ export const WarehouseDashboard: React.FC = () => {
         </IonToolbar>
 
         {/* Selector de filtro de prioridad */}
-        <IonToolbar color="dark" className="filter-toolbar">
+        <IonToolbar className="filter-toolbar">
           <IonSegment
             value={filters.priorityFilter}
             onIonChange={(e) =>
@@ -259,6 +277,20 @@ export const WarehouseDashboard: React.FC = () => {
         <div className="sr-only" role="status" aria-live="polite">
           {toastMessage}
         </div>
+
+        <section className="dashboard-intro" aria-labelledby="dashboard-title">
+          <div>
+            <p className="dashboard-eyebrow">OPERACIONES · CENTRO DE CLASIFICACIÓN</p>
+            <h1 id="dashboard-title">Control de paquetes</h1>
+            <p className="dashboard-description">
+              Supervisa, inspecciona y clasifica los envíos de tu almacén.
+            </p>
+          </div>
+          <div className="dashboard-view-label">
+            <span className="dashboard-view-dot" aria-hidden="true" />
+            Panel operativo
+          </div>
+        </section>
 
         {/* Panel de Métricas y KPIs de Almacén */}
         <div className="kpi-banner">
@@ -380,7 +412,7 @@ export const WarehouseDashboard: React.FC = () => {
       {/* Modal para Registrar Nuevo Paquete */}
       <IonModal isOpen={isModalOpen} onDidDismiss={() => setIsModalOpen(false)}>
         <IonHeader>
-          <IonToolbar color="dark">
+          <IonToolbar className="modal-toolbar">
             <IonTitle>Registrar Nuevo Paquete</IonTitle>
             <IonButtons slot="end">
               <IonButton onClick={() => setIsModalOpen(false)} aria-label="Cerrar modal">

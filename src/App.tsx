@@ -19,7 +19,7 @@ import '@ionic/react/css/text-transformation.css';
 import '@ionic/react/css/flex-utils.css';
 import '@ionic/react/css/display.css';
 
-/* Dark mode siempre activo para entorno industrial de baja luminosidad (WCAG 2.1 AA) */
+/* Paleta oscura base; el panel permite alternar entre tema claro y oscuro. */
 import '@ionic/react/css/palettes/dark.always.css';
 
 /* Theme variables */
