@@ -1,4 +1,4 @@
-/* LogiTrack Express - Estilos Industriales de Almacén (Accesibilidad WCAG 2.1 AA) */
+/* Dashboard styles */
 
 .logitrack-page {
   --ion-background-color: #0b111e;
@@ -358,7 +358,7 @@ ion-segment-button {
   margin-top: 12px;
 }
 
-/* Enfoque visible accesible (WCAG 2.1 AA) */
+/* Keyboard focus */
 button:focus-visible,
 ion-button:focus-visible,
 input:focus-visible,

@@ -1,4 +1,3 @@
-import React, { useState, useEffect, useCallback } from 'react';
 import {
   IonPage,
   IonHeader,
@@ -24,12 +23,6 @@ import {
   IonSelectOption,
   IonToast,
   IonSpinner,
-  IonGrid,
-  IonRow,
-  IonCol,
-  IonCard,
-  IonCardContent,
-  IonText
 } from '@ionic/react';
 import {
   addCircleOutline,
@@ -38,41 +31,35 @@ import {
   refreshOutline,
   gridOutline,
   listOutline,
-  shieldCheckmarkOutline,
   cubeOutline,
   alertCircleOutline,
-  timeOutline,
   cloudDoneOutline,
   moonOutline,
   sunnyOutline,
   arrowBackOutline,
-  trashOutline
+  trashOutline,
 } from 'ionicons/icons';
-import {
-  WarehousePackage,
-  PackageStatus,
-  PackagePriority,
-  PackageFilterOptions
-} from '../models/package.model';
-import { packageService } from '../services/package.service';
-import { useDebounceSearch } from '../hooks/useDebounceSearch';
+import React, { useState, useEffect, useCallback } from 'react';
+
 import { PackageCard } from '../components/PackageCard';
+import { useDebounceSearch } from '../hooks/useDebounceSearch';
+import type { WarehousePackage, PackageStatus, PackagePriority, PackageFilterOptions } from '../models/package.model';
+import { packageService } from '../services/package.service';
 import './WarehouseDashboard.css';
 
 export const WarehouseDashboard: React.FC = () => {
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
-    window.localStorage.getItem('logitrack-theme') === 'light' ? 'light' : 'dark'
+    window.localStorage.getItem('logitrack-theme') === 'light' ? 'light' : 'dark',
   );
   const [packages, setPackages] = useState<WarehousePackage[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
   const [filters, setFilters] = useState<PackageFilterOptions>({
     searchQuery: '',
     priorityFilter: 'ALL',
-    statusFilter: 'ALL'
   });
 
-  // Estado del modal de nuevo paquete
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [isCloudModalOpen, setIsCloudModalOpen] = useState<boolean>(false);
   const [newTrackingCode, setNewTrackingCode] = useState<string>('');
@@ -80,7 +67,6 @@ export const WarehouseDashboard: React.FC = () => {
   const [newWeightKg, setNewWeightKg] = useState<number>(3.5);
   const [newPriority, setNewPriority] = useState<PackagePriority>('STANDARD');
 
-  // Mensajes toast para avisos de accesibilidad
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -88,45 +74,64 @@ export const WarehouseDashboard: React.FC = () => {
     window.localStorage.setItem('logitrack-theme', theme);
   }, [theme]);
 
-  // Carga inicial de datos
-  const loadPackages = useCallback(async () => {
+  const loadPackages = useCallback(() => packageService.getPackages(), []);
+
+  const applyLoadedPackages = useCallback((data: WarehousePackage[]) => {
+    setPackages(data);
+    setLoadError(false);
+  }, []);
+
+  const handleLoadError = useCallback((err: unknown) => {
+    console.error('Error cargando paquetes:', err);
+    setLoadError(true);
+    setToastMessage('No se pudieron cargar los paquetes. Comprueba la conexión con la base de datos.');
+  }, []);
+
+  const reloadPackages = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await packageService.getPackages();
-      setPackages(data);
+      applyLoadedPackages(await loadPackages());
     } catch (err) {
-      console.error('Error cargando paquetes:', err);
-      setToastMessage('Error cargando los paquetes. Usando copia local.');
+      handleLoadError(err);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [applyLoadedPackages, handleLoadError, loadPackages]);
 
   useEffect(() => {
-    loadPackages();
-  }, [loadPackages]);
+    let active = true;
+    void loadPackages()
+      .then((data) => {
+        if (active) {
+          applyLoadedPackages(data);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          handleLoadError(err);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoading(false);
+        }
+      });
 
-  // Hook reactivo de búsqueda optimizado con debounce (Tarea 5)
+    return () => {
+      active = false;
+    };
+  }, [applyLoadedPackages, handleLoadError, loadPackages]);
+
   const { filteredPackages } = useDebounceSearch(packages, filters, 300);
 
-  // Cálculo de métricas
   const metrics = packageService.calculateMetrics(packages);
 
-  // Cambio de estado reactivo (Tarea 3)
-  const handleStatusChange = async ({
-    id,
-    newStatus
-  }: {
-    id: string;
-    newStatus: PackageStatus;
-  }) => {
+  const handleStatusChange = async ({ id, newStatus }: { id: string; newStatus: PackageStatus }) => {
     try {
       const updated = await packageService.updateStatus(id, newStatus);
       setPackages((prev) => prev.map((p) => (p.id === id ? updated : p)));
       setToastMessage(
-        `Paquete ${updated.trackingCode} marcado como ${
-          newStatus === 'INSPECTED' ? 'INSPECCIONADO' : 'RECHAZADO'
-        }.`
+        `Paquete ${updated.trackingCode} marcado como ${newStatus === 'INSPECTED' ? 'INSPECCIONADO' : 'RECHAZADO'}.`,
       );
     } catch (err) {
       console.error('Error actualizando estado:', err);
@@ -134,7 +139,6 @@ export const WarehouseDashboard: React.FC = () => {
     }
   };
 
-  // Generador de código aleatorio de tracking con formato LTK-XXXX-ES
   const generateTrackingCode = () => {
     const randomDigits = Math.floor(1000 + Math.random() * 9000);
     return `LTK-${randomDigits}-ES`;
@@ -158,7 +162,7 @@ export const WarehouseDashboard: React.FC = () => {
         destinationHub: newDestinationHub.trim(),
         weightKg: Number(newWeightKg),
         priority: newPriority,
-        status: 'IN_TRANSIT'
+        status: 'IN_TRANSIT',
       });
 
       setPackages((prev) => [created, ...prev]);
@@ -171,14 +175,18 @@ export const WarehouseDashboard: React.FC = () => {
   };
 
   const handleDeletePackage = async (id: string) => {
-    await packageService.deletePackage(id);
-    setPackages((prev) => prev.filter((p) => p.id !== id));
-    setToastMessage('Paquete retirado de la cinta de almacén.');
+    try {
+      await packageService.deletePackage(id);
+      setPackages((prev) => prev.filter((p) => p.id !== id));
+      setToastMessage('Paquete retirado de la cinta de almacén.');
+    } catch (err) {
+      console.error('Error retirando paquete:', err);
+      setToastMessage('No se pudo retirar el paquete.');
+    }
   };
 
   return (
     <IonPage className={`logitrack-page theme-${theme}`}>
-      {/* Header corporativo con selector de filtro de prioridad (Tarea 2) */}
       <IonHeader className="ion-no-border">
         <IonToolbar className="main-toolbar">
           <div className="brand-header-slot" slot="start">
@@ -209,7 +217,7 @@ export const WarehouseDashboard: React.FC = () => {
             <IonButton
               fill="clear"
               color="light"
-              onClick={loadPackages}
+              onClick={reloadPackages}
               aria-label="Recargar lista de paquetes desde el servidor"
             >
               <IonIcon slot="icon-only" icon={refreshOutline} />
@@ -235,14 +243,13 @@ export const WarehouseDashboard: React.FC = () => {
           </IonButtons>
         </IonToolbar>
 
-        {/* Barra de búsqueda en tiempo real por trackingCode (Tarea 2) */}
         <IonToolbar className="search-toolbar">
           <IonSearchbar
             value={filters.searchQuery}
             onIonInput={(e) =>
               setFilters((prev) => ({
                 ...prev,
-                searchQuery: e.detail.value || ''
+                searchQuery: e.detail.value || '',
               }))
             }
             placeholder="Buscar por tracking (LTK-XXXX-ES) o Hub..."
@@ -253,14 +260,13 @@ export const WarehouseDashboard: React.FC = () => {
           />
         </IonToolbar>
 
-        {/* Selector de filtro de prioridad */}
         <IonToolbar className="filter-toolbar">
           <IonSegment
             value={filters.priorityFilter}
             onIonChange={(e) =>
               setFilters((prev) => ({
                 ...prev,
-                priorityFilter: (e.detail.value as PackagePriority | 'ALL') || 'ALL'
+                priorityFilter: (e.detail.value as PackagePriority | 'ALL') || 'ALL',
               }))
             }
             aria-label="Filtrar por nivel de prioridad"
@@ -284,7 +290,6 @@ export const WarehouseDashboard: React.FC = () => {
       </IonHeader>
 
       <IonContent className="ion-padding warehouse-content" fullscreen>
-        {/* Anunciador dinámico para lectores de pantalla (Accesibilidad WCAG 2.1 AA) */}
         <div className="sr-only" role="status" aria-live="polite">
           {toastMessage}
         </div>
@@ -293,9 +298,7 @@ export const WarehouseDashboard: React.FC = () => {
           <div>
             <p className="dashboard-eyebrow">OPERACIONES · CENTRO DE CLASIFICACIÓN</p>
             <h1 id="dashboard-title">Control de paquetes</h1>
-            <p className="dashboard-description">
-              Supervisa, inspecciona y clasifica los envíos de tu almacén.
-            </p>
+            <p className="dashboard-description">Supervisa, inspecciona y clasifica los envíos de tu almacén.</p>
           </div>
           <div className="dashboard-view-label">
             <span className="dashboard-view-dot" aria-hidden="true" />
@@ -303,7 +306,6 @@ export const WarehouseDashboard: React.FC = () => {
           </div>
         </section>
 
-        {/* Panel de Métricas y KPIs de Almacén */}
         <div className="kpi-banner">
           <div className="kpi-card kpi-total">
             <span className="kpi-num">{metrics.total}</span>
@@ -323,7 +325,6 @@ export const WarehouseDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Estado de carga */}
         {isLoading && (
           <div className="loading-container">
             <IonSpinner name="crescent" color="danger" />
@@ -331,44 +332,49 @@ export const WarehouseDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* Estado Vacío */}
-        {!isLoading && filteredPackages.length === 0 && (
+        {!isLoading && loadError && (
           <div className="empty-state-container" role="alert">
             <IonIcon icon={alertCircleOutline} className="empty-icon text-medium" />
-            <h3>No se encontraron paquetes</h3>
-            <p>
-              Ningún envío coincide con los filtros aplicados (
-              {filters.priorityFilter !== 'ALL' ? `Prioridad: ${filters.priorityFilter}` : ''}
-              {filters.searchQuery ? ` / Búsqueda: "${filters.searchQuery}"` : ''}).
-            </p>
-            <IonButton
-              fill="outline"
-              color="danger"
-              size="small"
-              onClick={() =>
-                setFilters({ searchQuery: '', priorityFilter: 'ALL', statusFilter: 'ALL' })
-              }
-            >
-              Restablecer Filtros
+            <h3>No se pudieron cargar los paquetes</h3>
+            <p>Comprueba la conexión y los permisos de lectura en Supabase.</p>
+            <IonButton fill="outline" color="danger" size="small" onClick={reloadPackages}>
+              Reintentar
             </IonButton>
           </div>
         )}
 
-        {/* Renderizado de la lista: Modo Cuadrícula de Tarjetas (Componente Reutilizable Tarea 3) */}
+        {!isLoading && !loadError && filteredPackages.length === 0 && (
+          <div className="empty-state-container" role="alert">
+            <IonIcon icon={alertCircleOutline} className="empty-icon text-medium" />
+            <h3>{packages.length === 0 ? 'No hay paquetes registrados' : 'No se encontraron paquetes'}</h3>
+            <p>
+              {packages.length === 0
+                ? 'No hay paquetes guardados en la base de datos.'
+                : `Ningún envío coincide con los filtros aplicados (
+                  ${filters.priorityFilter !== 'ALL' ? `Prioridad: ${filters.priorityFilter}` : ''}
+                  ${filters.searchQuery ? ` / Búsqueda: "${filters.searchQuery}"` : ''}).`}
+            </p>
+            {packages.length > 0 && (
+              <IonButton
+                fill="outline"
+                color="danger"
+                size="small"
+                onClick={() => setFilters({ searchQuery: '', priorityFilter: 'ALL' })}
+              >
+                Restablecer Filtros
+              </IonButton>
+            )}
+          </div>
+        )}
+
         {!isLoading && viewMode === 'grid' && filteredPackages.length > 0 && (
           <div className="packages-grid">
             {filteredPackages.map((pkg) => (
-              <PackageCard
-                key={pkg.id}
-                pkg={pkg}
-                onStatusChange={handleStatusChange}
-                onDelete={handleDeletePackage}
-              />
+              <PackageCard key={pkg.id} pkg={pkg} onStatusChange={handleStatusChange} onDelete={handleDeletePackage} />
             ))}
           </div>
         )}
 
-        {/* Renderizado de la lista: Modo Lista con IonItemSliding (Requerimiento Tarea 2) */}
         {!isLoading && viewMode === 'list' && filteredPackages.length > 0 && (
           <>
             <div className="list-swipe-hint" role="note">
@@ -387,22 +393,14 @@ export const WarehouseDashboard: React.FC = () => {
                         <strong className="tracking-code font-monospace">{pkg.trackingCode}</strong>
                         <IonBadge
                           color={
-                            pkg.priority === 'CRITICAL'
-                              ? 'danger'
-                              : pkg.priority === 'STANDARD'
-                                ? 'primary'
-                                : 'medium'
+                            pkg.priority === 'CRITICAL' ? 'danger' : pkg.priority === 'STANDARD' ? 'primary' : 'medium'
                           }
                         >
                           {pkg.priority}
                         </IonBadge>
                         <IonBadge
                           color={
-                            pkg.status === 'INSPECTED'
-                              ? 'success'
-                              : pkg.status === 'REJECTED'
-                                ? 'danger'
-                                : 'warning'
+                            pkg.status === 'INSPECTED' ? 'success' : pkg.status === 'REJECTED' ? 'danger' : 'warning'
                           }
                         >
                           {pkg.status}
@@ -449,7 +447,6 @@ export const WarehouseDashboard: React.FC = () => {
         )}
       </IonContent>
 
-      {/* Modal de Telemetría de Infraestructura Cloud y Emulador AWS */}
       <IonModal isOpen={isCloudModalOpen} onDidDismiss={() => setIsCloudModalOpen(false)}>
         <IonHeader>
           <IonToolbar className="modal-toolbar">
@@ -474,24 +471,22 @@ export const WarehouseDashboard: React.FC = () => {
                 <IonBadge color="medium">Endpoint · Puerto 4566</IonBadge>
               </div>
               <p>
-                La raíz del endpoint es una API, no una página web; puede mostrarse vacía al abrirla en el
-                navegador. Usa la comprobación de salud para ver el estado de los servicios:
+                La raíz del endpoint es una API, no una página web; puede mostrarse vacía al abrirla en el navegador.
+                Usa la comprobación de salud para ver el estado de los servicios:
               </p>
               <ul>
-                <li><strong>Endpoint API:</strong> <code>http://localhost:4566</code></li>
+                <li>
+                  <strong>Endpoint API:</strong> <code>http://localhost:4566</code>
+                </li>
                 <li>
                   <strong>Comprobación de Salud:</strong>{' '}
-                  <a
-                    href="http://localhost:4566/_localstack/health"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href="http://localhost:4566/_localstack/health" target="_blank" rel="noopener noreferrer">
                     <code>http://localhost:4566/_localstack/health</code>
                   </a>
                 </li>
                 <li>
-                  <strong>Servicios Emulados:</strong> AWS S3 y DynamoDB, sin recursos precargados ni sincronización
-                  con Supabase.
+                  <strong>Servicios Emulados:</strong> AWS S3 y DynamoDB, sin recursos precargados ni sincronización con
+                  Supabase.
                 </li>
                 <li>
                   <strong>Probar S3:</strong>{' '}
@@ -511,9 +506,15 @@ export const WarehouseDashboard: React.FC = () => {
               </div>
               <p>Persistencia relacional en la nube para el catálogo de paquetes:</p>
               <ul>
-                <li><strong>Tabla:</strong> <code>warehouse_packages</code></li>
-                <li><strong>Seguridad:</strong> Políticas RLS (Row Level Security) activadas.</li>
-                <li><strong>Respaldo:</strong> Modo inmutable local activo si no hay conexión de red.</li>
+                <li>
+                  <strong>Tabla:</strong> <code>warehouse_packages</code>
+                </li>
+                <li>
+                  <strong>Seguridad:</strong> Políticas RLS (Row Level Security) activadas.
+                </li>
+                <li>
+                  <strong>Modo local:</strong> Datos semilla disponibles en desarrollo si Supabase no está configurado.
+                </li>
               </ul>
             </div>
 
@@ -524,8 +525,12 @@ export const WarehouseDashboard: React.FC = () => {
               </div>
               <p>Empaquetado industrial multi-etapa con Docker Compose:</p>
               <ul>
-                <li><strong>App en Contenedor:</strong> <code>http://localhost:8080</code></li>
-                <li><strong>Servidor Web:</strong> Nginx Alpine con compresión Gzip y reglas SPA.</li>
+                <li>
+                  <strong>App en Contenedor:</strong> <code>http://localhost:8080</code>
+                </li>
+                <li>
+                  <strong>Servidor Web:</strong> Nginx Alpine con compresión Gzip y reglas SPA.
+                </li>
               </ul>
             </div>
 
@@ -573,9 +578,15 @@ export const WarehouseDashboard: React.FC = () => {
                 className="custom-select"
               >
                 <IonSelectOption value="Hub Central Madrid (MAD-01)">Hub Central Madrid (MAD-01)</IonSelectOption>
-                <IonSelectOption value="Hub Logístico Barcelona (BCN-02)">Hub Logístico Barcelona (BCN-02)</IonSelectOption>
-                <IonSelectOption value="Terminal Carga Valencia (VLC-01)">Terminal Carga Valencia (VLC-01)</IonSelectOption>
-                <IonSelectOption value="Centro Distribución Sevilla (SVQ-03)">Centro Distribución Sevilla (SVQ-03)</IonSelectOption>
+                <IonSelectOption value="Hub Logístico Barcelona (BCN-02)">
+                  Hub Logístico Barcelona (BCN-02)
+                </IonSelectOption>
+                <IonSelectOption value="Terminal Carga Valencia (VLC-01)">
+                  Terminal Carga Valencia (VLC-01)
+                </IonSelectOption>
+                <IonSelectOption value="Centro Distribución Sevilla (SVQ-03)">
+                  Centro Distribución Sevilla (SVQ-03)
+                </IonSelectOption>
                 <IonSelectOption value="Hub Norte Bilbao (BIO-01)">Hub Norte Bilbao (BIO-01)</IonSelectOption>
                 <IonSelectOption value="Plataforma Zaragoza (ZAZ-02)">Plataforma Zaragoza (ZAZ-02)</IonSelectOption>
               </IonSelect>
@@ -619,7 +630,6 @@ export const WarehouseDashboard: React.FC = () => {
         </IonContent>
       </IonModal>
 
-      {/* Toast de notificaciones de accesibilidad */}
       <IonToast
         isOpen={Boolean(toastMessage)}
         message={toastMessage || ''}
