@@ -27,7 +27,6 @@
     "@ionic/react": "^9.0.0",
     "@ionic/react-router": "^9.0.0",
     "@supabase/supabase-js": "^2.119.0",
-    "bootstrap": "^5.3.9",
     "ionicons": "^8.1.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",
@@ -58,6 +57,5 @@
     "vite": "^8.0.0",
     "vitest": "^5.1.0"
   },
-  "prettier": "@ionic/prettier-config",
-  "description": "An Ionic project"
+  "prettier": "@ionic/prettier-config"
 }

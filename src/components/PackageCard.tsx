@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   IonCard,
   IonCardContent,
@@ -8,7 +7,7 @@ import {
   IonBadge,
   IonButton,
   IonIcon,
-  IonText
+  IonText,
 } from '@ionic/react';
 import {
   checkmarkCircleOutline,
@@ -16,22 +15,19 @@ import {
   cubeOutline,
   navigateOutline,
   speedometerOutline,
-  timeOutline
+  timeOutline,
 } from 'ionicons/icons';
-import { WarehousePackage, PackageStatus } from '../models/package.model';
+import React from 'react';
+
+import type { WarehousePackage, PackageStatus } from '../models/package.model';
 
 interface PackageCardProps {
   pkg: WarehousePackage;
   onStatusChange: (payload: { id: string; newStatus: PackageStatus }) => void;
-  onDelete?: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
-export const PackageCard: React.FC<PackageCardProps> = ({
-  pkg,
-  onStatusChange,
-  onDelete
-}) => {
-  // Clases y colores accesibles según prioridad (WCAG 2.1 AA)
+export const PackageCard: React.FC<PackageCardProps> = ({ pkg, onStatusChange, onDelete }) => {
   const getPriorityBadgeColor = (priority: WarehousePackage['priority']) => {
     switch (priority) {
       case 'CRITICAL':
@@ -45,7 +41,6 @@ export const PackageCard: React.FC<PackageCardProps> = ({
     }
   };
 
-  // Clases y colores accesibles según estado operativo
   const getStatusBadgeColor = (status: PackageStatus) => {
     switch (status) {
       case 'INSPECTED':
@@ -83,10 +78,9 @@ export const PackageCard: React.FC<PackageCardProps> = ({
     }
   };
 
-  // Formateo de fecha de recepción
   const formattedTime = new Date(pkg.timestamp).toLocaleTimeString('es-ES', {
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
   });
 
   return (
@@ -144,7 +138,6 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           </div>
         </div>
 
-        {/* Botones de acción rápida con componentes nativos de Ionic e iconos requeridos */}
         <div className="package-actions-row" role="group" aria-label="Acciones de clasificación de almacén">
           <IonButton
             fill={pkg.status === 'INSPECTED' ? 'solid' : 'outline'}
@@ -172,18 +165,16 @@ export const PackageCard: React.FC<PackageCardProps> = ({
             <span>Rechazar</span>
           </IonButton>
 
-          {onDelete && (
-            <IonButton
-              fill="clear"
-              color="medium"
-              size="small"
-              className="action-btn action-delete"
-              onClick={() => onDelete(pkg.id)}
-              aria-label={`Eliminar paquete ${pkg.trackingCode} del registro`}
-            >
-              <span>Retirar</span>
-            </IonButton>
-          )}
+          <IonButton
+            fill="clear"
+            color="medium"
+            size="small"
+            className="action-btn action-delete"
+            onClick={() => onDelete(pkg.id)}
+            aria-label={`Eliminar paquete ${pkg.trackingCode} del registro`}
+          >
+            <span>Retirar</span>
+          </IonButton>
         </div>
       </IonCardContent>
     </IonCard>

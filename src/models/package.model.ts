@@ -1,8 +1,3 @@
-/**
- * LogiTrack Express - Modelo de Dominio de Paquetes de Almacén
- * Cumple estrictamente con el enunciado de la Actividad 2 (Tarea 1)
- */
-
 export interface WarehousePackage {
   id: string; // UUID identificador único
   trackingCode: string; // Formato estricto LTK-XXXX-ES
@@ -19,7 +14,6 @@ export type PackageStatus = WarehousePackage['status'];
 export interface PackageFilterOptions {
   searchQuery: string;
   priorityFilter: PackagePriority | 'ALL';
-  statusFilter: PackageStatus | 'ALL';
 }
 
 export interface WarehouseMetrics {
@@ -27,5 +21,4 @@ export interface WarehouseMetrics {
   inTransit: number;
   inspected: number;
   rejected: number;
-  criticalPending: number;
 }
