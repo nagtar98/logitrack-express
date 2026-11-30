@@ -72,6 +72,7 @@ export const WarehouseDashboard: React.FC = () => {
 
   // Estado del modal de nuevo paquete
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [isCloudModalOpen, setIsCloudModalOpen] = useState<boolean>(false);
   const [newTrackingCode, setNewTrackingCode] = useState<string>('');
   const [newDestinationHub, setNewDestinationHub] = useState<string>('Hub Central Madrid (MAD-01)');
   const [newWeightKg, setNewWeightKg] = useState<number>(3.5);
@@ -210,6 +211,14 @@ export const WarehouseDashboard: React.FC = () => {
               aria-label="Recargar lista de paquetes desde el servidor"
             >
               <IonIcon slot="icon-only" icon={refreshOutline} />
+            </IonButton>
+            <IonButton
+              fill="clear"
+              color="light"
+              onClick={() => setIsCloudModalOpen(true)}
+              aria-label="Ver estado de infraestructura cloud y emulador AWS"
+            >
+              <IonIcon slot="icon-only" icon={cloudDoneOutline} />
             </IonButton>
             <IonButton
               color="danger"
@@ -409,7 +418,96 @@ export const WarehouseDashboard: React.FC = () => {
         )}
       </IonContent>
 
-      {/* Modal para Registrar Nuevo Paquete */}
+      {/* Modal de Telemetría de Infraestructura Cloud y Emulador AWS */}
+      <IonModal isOpen={isCloudModalOpen} onDidDismiss={() => setIsCloudModalOpen(false)}>
+        <IonHeader>
+          <IonToolbar className="modal-toolbar">
+            <IonTitle>Infraestructura Cloud & Emulador AWS</IonTitle>
+            <IonButtons slot="end">
+              <IonButton onClick={() => setIsCloudModalOpen(false)} aria-label="Cerrar telemetría">
+                Cerrar
+              </IonButton>
+            </IonButtons>
+          </IonToolbar>
+        </IonHeader>
+        <IonContent className="ion-padding modal-content">
+          <div className="telemetry-box">
+            <h4 className="telemetry-subtitle">☁️ Servicios Configurados para LogiTrack Express</h4>
+            <p className="telemetry-desc">
+              Esta pantalla resume los componentes de backend cloud y emulación local requeridos en la Actividad 2:
+            </p>
+
+            <div className="telemetry-card">
+              <div className="telemetry-header">
+                <strong>1. Emulador Local de AWS (LocalStack)</strong>
+                <IonBadge color="medium">Endpoint · Puerto 4566</IonBadge>
+              </div>
+              <p>
+                La raíz del endpoint es una API, no una página web; puede mostrarse vacía al abrirla en el
+                navegador. Usa la comprobación de salud para ver el estado de los servicios:
+              </p>
+              <ul>
+                <li><strong>Endpoint API:</strong> <code>http://localhost:4566</code></li>
+                <li>
+                  <strong>Comprobación de Salud:</strong>{' '}
+                  <a
+                    href="http://localhost:4566/_localstack/health"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <code>http://localhost:4566/_localstack/health</code>
+                  </a>
+                </li>
+                <li>
+                  <strong>Servicios Emulados:</strong> AWS S3 y DynamoDB, sin recursos precargados ni sincronización
+                  con Supabase.
+                </li>
+                <li>
+                  <strong>Probar S3:</strong>{' '}
+                  <code>docker exec logitrack_aws_emulator awslocal s3api list-buckets</code>
+                </li>
+                <li>
+                  <strong>Probar DynamoDB:</strong>{' '}
+                  <code>docker exec logitrack_aws_emulator awslocal dynamodb list-tables</code>
+                </li>
+              </ul>
+            </div>
+
+            <div className="telemetry-card">
+              <div className="telemetry-header">
+                <strong>2. Base de Datos Supabase (PostgreSQL 16)</strong>
+                <IonBadge color="primary">Conectado</IonBadge>
+              </div>
+              <p>Persistencia relacional en la nube para el catálogo de paquetes:</p>
+              <ul>
+                <li><strong>Tabla:</strong> <code>warehouse_packages</code></li>
+                <li><strong>Seguridad:</strong> Políticas RLS (Row Level Security) activadas.</li>
+                <li><strong>Respaldo:</strong> Modo inmutable local activo si no hay conexión de red.</li>
+              </ul>
+            </div>
+
+            <div className="telemetry-card">
+              <div className="telemetry-header">
+                <strong>3. Despliegue en Contenedor Docker</strong>
+                <IonBadge color="tertiary">Nginx Alpine</IonBadge>
+              </div>
+              <p>Empaquetado industrial multi-etapa con Docker Compose:</p>
+              <ul>
+                <li><strong>App en Contenedor:</strong> <code>http://localhost:8080</code></li>
+                <li><strong>Servidor Web:</strong> Nginx Alpine con compresión Gzip y reglas SPA.</li>
+              </ul>
+            </div>
+
+            <div className="telemetry-card">
+              <div className="telemetry-header">
+                <strong>4. Despliegue en la Nube Vercel</strong>
+                <IonBadge color="success">Producción Edge</IonBadge>
+              </div>
+              <p>Despliegue serverless continuo conectado con GitHub con certificado SSL y CDN global.</p>
+            </div>
+          </div>
+        </IonContent>
+      </IonModal>
       <IonModal isOpen={isModalOpen} onDidDismiss={() => setIsModalOpen(false)}>
         <IonHeader>
           <IonToolbar className="modal-toolbar">
